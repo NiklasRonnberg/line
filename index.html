@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Draw and Follow</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+
+  <body>
+    <canvas id="drawingCanvas"></canvas>
+
+    <div class="toolbar">
+      <button id="followButton">Follow</button>
+      <button id="drawButton" class="active">Draw</button>
+      <button id="clearButton">Clear</button>
+    </div>
+
+    <div class="project-name-wrap">
+      <input id="projectName" type="text" maxlength="80" placeholder="PROJECT NAME" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="import-toolbar">
+      <button id="importButton">Import SVG</button>
+      <input id="importInput" type="file" accept=".svg,image/svg+xml" hidden>
+    </div>
+
+    <div class="live-toolbar">
+      <button id="liveButton">Go live</button>
+    </div>
+
+    <div class="file-toolbar">
+      <button id="loadButton">Load</button>
+      <button id="saveButton">Save</button>
+      <input id="loadInput" type="file" accept=".zip,application/zip" hidden>
+    </div>
+
+    <output id="coordinates">x: -- | y: --</output>
+
+    <div id="status">
+      Draw a line, then choose Follow.
+    </div>
+
+    <script src="js/geometry.js"></script>
+    <script src="js/drawing.js"></script>
+    <script src="js/follow.js"></script>
+    <script src="js/sendline.js"></script>
+    <script src="js/saveload.js"></script>
+    <script src="js/import.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script src="js/share.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

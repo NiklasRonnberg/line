@@ -1,0 +1,360 @@
+"use strict";
+
+(() => {
+  const canvas = document.getElementById("drawingCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const drawButton = document.getElementById("drawButton");
+  const followButton = document.getElementById("followButton");
+  const clearButton = document.getElementById("clearButton");
+
+  const coordinates = document.getElementById("coordinates");
+  const status = document.getElementById("status");
+  const loadButton = document.getElementById("loadButton");
+  const saveButton = document.getElementById("saveButton");
+  const loadInput = document.getElementById("loadInput");
+  const projectName = document.getElementById("projectName");
+  const importButton = document.getElementById("importButton");
+  const importInput = document.getElementById("importInput");
+  const importToolbar = document.querySelector(".import-toolbar");
+
+  let mode = "draw";
+  let ratio = 1;
+
+  let isFollowing = false;
+  let followPointerId = null;
+  let midiReady = false;
+
+  const drawing = new DrawingTool(render);
+  const following = new FollowTool(14);
+
+  function resize() {
+    ratio = devicePixelRatio || 1;
+
+    canvas.width = Math.round(innerWidth * ratio);
+    canvas.height = Math.round(innerHeight * ratio);
+
+    canvas.style.width = `${innerWidth}px`;
+    canvas.style.height = `${innerHeight}px`;
+
+    render();
+  }
+
+  function point(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top
+    };
+  }
+
+  function hideCoordinates() {
+    coordinates.value = "x: -- | y: --";
+  }
+
+  async function ensureMIDI() {
+    if (midiReady) {
+      return true;
+    }
+
+    try {
+      const name = await XYTransport.connect();
+
+      midiReady = true;
+      status.textContent = `MIDI CONNECTED: ${name}`;
+
+      return true;
+    } catch (error) {
+      status.textContent = error.message;
+      console.error(error);
+
+      return false;
+    }
+  }
+
+  function updateFollow(position, initial = false) {
+    const foundLine = following.follow(
+      position,
+      drawing.lines,
+      initial
+    );
+
+    if (foundLine) {
+      const { x, y } = following.normalized;
+
+      coordinates.value =
+        `x: ${x.toFixed(1)} | y: ${y.toFixed(1)}`;
+
+      if (initial) {
+        XYTransport.selectLine(following.lineIndex + 1);
+      }
+
+      XYTransport.send(x, y);
+    } else {
+      hideCoordinates();
+    }
+
+    render();
+  }
+
+  function stopFollowing() {
+    if (!isFollowing) {
+      return;
+    }
+
+    isFollowing = false;
+
+    if (
+      followPointerId !== null &&
+      canvas.hasPointerCapture(followPointerId)
+    ) {
+      canvas.releasePointerCapture(followPointerId);
+    }
+
+    followPointerId = null;
+
+    following.clear();
+    XYTransport.release();
+
+    hideCoordinates();
+    render();
+  }
+
+  function setMode(newMode) {
+    if (isFollowing) {
+      stopFollowing();
+    }
+
+    mode = newMode;
+
+    drawButton.classList.toggle("active", mode === "draw");
+    followButton.classList.toggle("active", mode === "follow");
+
+    canvas.style.cursor = mode === "draw"
+      ? "crosshair"
+      : "default";
+
+    following.clear();
+    hideCoordinates();
+
+    status.textContent = mode === "draw"
+      ? "Draw a new line."
+      : "Click and hold, then move the mouse to follow a line.";
+
+    render();
+  }
+
+
+  // ---------------------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------------------
+
+  function render() {
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    drawing.draw(ctx);
+    following.draw(ctx);
+  }
+
+  canvas.addEventListener("pointerdown", async (event) => {
+    const position = point(event);
+
+    canvas.setPointerCapture(event.pointerId);
+
+    // Draw mode
+    if (mode === "draw") {
+      drawing.start(position);
+      return;
+    }
+
+    // Follow mode
+    const hasDrawableLine = drawing.lines.some(
+      line => line.points.length > 1
+    );
+
+    if (!hasDrawableLine) {
+      return;
+    }
+
+    if (!(await ensureMIDI())) {
+      return;
+    }
+
+    isFollowing = true;
+    followPointerId = event.pointerId;
+
+    updateFollow(position, true);
+    XYTransport.press();
+  });
+
+  canvas.addEventListener("pointermove", (event) => {
+    const position = point(event);
+
+    if (mode === "draw") {
+      drawing.move(position);
+      return;
+    }
+
+    if (
+      isFollowing &&
+      event.pointerId === followPointerId
+    ) {
+      updateFollow(position);
+    }
+  });
+
+  canvas.addEventListener("pointerup", (event) => {
+    if (mode === "draw") {
+      drawing.stop();
+
+      if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+
+      return;
+    }
+
+    if (event.pointerId === followPointerId) {
+      stopFollowing();
+    }
+  });
+
+  canvas.addEventListener("pointercancel", (event) => {
+    if (mode === "draw") {
+      drawing.stop();
+      return;
+    }
+
+    if (event.pointerId === followPointerId) {
+      stopFollowing();
+    }
+  });
+
+  drawButton.addEventListener("click", () => {
+    setMode("draw");
+  });
+
+  followButton.addEventListener("click", async () => {
+    await ensureMIDI();
+    setMode("follow");
+  });
+
+  async function loadProject(file) {
+    try {
+      if (isFollowing) {
+        stopFollowing();
+      }
+
+      const project = await SaveLoad.load(
+        file,
+        innerWidth,
+        innerHeight
+      );
+      drawing.lines = project.lines;
+      projectName.value = project.name;
+      drawing.activeLine = null;
+      drawing.isDrawing = false;
+      following.clear();
+      hideCoordinates();
+      status.textContent = `Loaded ${drawing.lines.length} line(s).`;
+      render();
+    } catch (error) {
+      status.textContent = error.message;
+      console.error(error);
+    }
+  }
+
+  async function importSVG(file) {
+    if (!file) return;
+    try {
+      if (isFollowing) stopFollowing();
+      drawing.stop();
+      const imported = await SVGImport.read(file, innerWidth, innerHeight);
+      if (drawing.lines.length + imported.length > 127) {
+        throw new Error("Maximum 127 lines supported by MIDI Program Change.");
+      }
+      drawing.lines.push(...imported);
+      following.clear();
+      hideCoordinates();
+      status.textContent = `Imported ${imported.length} line(s) from SVG.`;
+      render();
+    } catch (error) {
+      status.textContent = error.message;
+      console.error(error);
+    }
+  }
+
+  importButton.addEventListener("click", () => importInput.click());
+  importInput.addEventListener("change", async () => {
+    await importSVG(importInput.files[0]);
+    importInput.value = "";
+  });
+  addEventListener("dragover", event => {
+    if ([...event.dataTransfer.types].includes("Files")) {
+      event.preventDefault();
+      importToolbar.classList.add("dragging");
+    }
+  });
+  addEventListener("dragleave", event => {
+    if (!event.relatedTarget) importToolbar.classList.remove("dragging");
+  });
+  addEventListener("drop", async event => {
+    const file = [...event.dataTransfer.files].find(f => /\.svg$/i.test(f.name));
+    if (!file) return;
+    event.preventDefault();
+    event.stopPropagation();
+    importToolbar.classList.remove("dragging");
+    await importSVG(file);
+  }, true);
+
+  saveButton.addEventListener("click", () => {
+    SaveLoad.save(
+      drawing.lines,
+      innerWidth,
+      innerHeight,
+      projectName.value
+    );
+    status.textContent = `Saved ${drawing.lines.length} line(s).`;
+  });
+
+  loadButton.addEventListener("click", () => {
+    loadInput.click();
+  });
+
+  loadInput.addEventListener("change", async () => {
+    await loadProject(loadInput.files[0]);
+    loadInput.value = "";
+  });
+
+  loadButton.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    loadButton.classList.add("dragging");
+  });
+
+  loadButton.addEventListener("dragleave", () => {
+    loadButton.classList.remove("dragging");
+  });
+
+  loadButton.addEventListener("drop", async (event) => {
+    event.preventDefault();
+    loadButton.classList.remove("dragging");
+    await loadProject(event.dataTransfer.files[0]);
+  });
+
+  clearButton.addEventListener("click", () => {
+    if (isFollowing) {
+      stopFollowing();
+    }
+
+    drawing.clear();
+    following.clear();
+
+    hideCoordinates();
+    render();
+  });
+
+  addEventListener("resize", resize);
+  resize();
+})();

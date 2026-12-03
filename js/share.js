@@ -9,7 +9,8 @@
   let peer = null;
   let connection = null;
   let timer = null;
-  let live = false;
+  let reconnectTimer = null;
+  let liveRequested = false;
 
   function hash(text) {
     let value = 2166136261;
@@ -29,66 +30,107 @@
     return `draw-follow-master-${hash(projectRoot())}`;
   }
 
-  function setStopped(message) {
-    live = false;
+  function participantId() {
+    return `draw-follow-participant-${crypto.randomUUID().replaceAll("-", "")}`;
+  }
+
+  function clearConnection() {
     clearInterval(timer);
+    clearTimeout(reconnectTimer);
     timer = null;
-    if (connection) connection.close();
-    if (peer) peer.destroy();
+    reconnectTimer = null;
+    if (connection?.open) connection.close();
     connection = null;
+    if (peer && !peer.destroyed) peer.destroy();
     peer = null;
+  }
+
+  function setStopped(message) {
+    liveRequested = false;
+    clearConnection();
+    button.disabled = false;
     button.textContent = "Go live";
     button.classList.remove("active");
     status.textContent = message;
   }
 
   function sendFrame() {
-    if (!live || !connection || !connection.open) return;
-    const sourceWidth = canvas.width;
-    const sourceHeight = canvas.height;
-    const scale = Math.min(1, 960 / sourceWidth);
-    preview.width = Math.max(1, Math.round(sourceWidth * scale));
-    preview.height = Math.max(1, Math.round(sourceHeight * scale));
+    if (!liveRequested || !connection?.open) return;
+    if (connection.bufferSize > 1) return;
+
+    const scale = Math.min(1, 720 / canvas.width);
+    preview.width = Math.max(1, Math.round(canvas.width * scale));
+    preview.height = Math.max(1, Math.round(canvas.height * scale));
     previewContext.fillStyle = "#f2f0e8";
     previewContext.fillRect(0, 0, preview.width, preview.height);
     previewContext.drawImage(canvas, 0, 0, preview.width, preview.height);
+
     connection.send({
       type: "frame",
       name: projectName.value.trim() || "UNTITLED",
-      image: preview.toDataURL("image/jpeg", 0.68),
+      image: preview.toDataURL("image/jpeg", 0.58),
       sentAt: Date.now()
     });
   }
 
-  function start() {
-    button.disabled = true;
-    status.textContent = "CONNECTING TO MASTER...";
-    peer = new Peer();
-    peer.on("open", () => {
-      connection = peer.connect(masterId(), { reliable: false, serialization: "json" });
-      connection.on("open", () => {
-        live = true;
-        button.disabled = false;
-        button.textContent = "Stop live";
-        button.classList.add("active");
-        status.textContent = "LIVE ON MASTER SCREEN.";
-        sendFrame();
-        timer = setInterval(sendFrame, 200);
-      });
-      connection.on("data", message => {
-        if (message && message.type === "full") setStopped("MASTER IS FULL: 9 SCREENS ARE ALREADY LIVE.");
-      });
-      connection.on("close", () => setStopped("MASTER CONNECTION CLOSED."));
-      connection.on("error", () => setStopped("COULD NOT CONNECT TO MASTER."));
+  function reconnect() {
+    if (!liveRequested || reconnectTimer) return;
+    clearInterval(timer);
+    timer = null;
+    button.classList.remove("active");
+    status.textContent = "MASTER CONNECTION LOST. RECONNECTING...";
+    reconnectTimer = setTimeout(createPeer, 1500);
+  }
+
+  function connectToMaster() {
+    connection = peer.connect(masterId(), {
+      reliable: false,
+      serialization: "binary",
+      metadata: { participantId: peer.id }
     });
-    peer.on("error", () => {
+
+    connection.on("open", () => {
       button.disabled = false;
-      setStopped("OPEN THE MASTER PAGE FIRST, THEN PRESS GO LIVE AGAIN.");
+      button.textContent = "Stop live";
+      button.classList.add("active");
+      status.textContent = "LIVE ON MASTER SCREEN.";
+      sendFrame();
+      timer = setInterval(sendFrame, 350);
     });
+
+    connection.on("data", message => {
+      if (message?.type === "full") setStopped("MASTER IS FULL: 6 SCREENS ARE ALREADY LIVE.");
+    });
+
+    connection.on("close", reconnect);
+    connection.on("error", reconnect);
+  }
+
+  function createPeer() {
+    if (!liveRequested) return;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+    if (connection?.open) connection.close();
+    if (peer && !peer.destroyed) peer.destroy();
+    connection = null;
+    peer = new Peer(participantId());
+    status.textContent = "CONNECTING TO MASTER...";
+    peer.on("open", connectToMaster);
+    peer.on("error", reconnect);
+    peer.on("disconnected", reconnect);
+  }
+
+  function start() {
+    liveRequested = true;
+    button.disabled = true;
+    button.textContent = "Stop live";
+    createPeer();
   }
 
   button.addEventListener("click", () => {
-    if (live || peer) setStopped("LIVE SHARING STOPPED.");
+    if (liveRequested) setStopped("LIVE SHARING STOPPED.");
     else start();
   });
+
+  addEventListener("beforeunload", clearConnection);
 })();

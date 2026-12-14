@@ -16,7 +16,22 @@
       <button id="clearButton">Clear</button>
     </div>
 
-    <div class="midi-toolbar"><button id="midiButton" type="button">MIDI</button></div>
+    <div class="midi-toolbar"><button id="infoButton" type="button" aria-haspopup="dialog">Info</button></div>
+    <dialog id="infoDialog" aria-labelledby="infoTitle">
+      <h2 id="infoTitle">DRAW AND FOLLOW / INFO</h2>
+      <p>Draw lines with DRAW. Choose FOLLOW, then click and drag near a line to trace it. CLEAR removes the drawing. IMPORT SVG and EXPORT SVG work with line drawings; SAVE and LOAD store projects as ZIP files. GO LIVE shares the canvas with the master page.</p>
+      <h3>MIDI SETUP</h3>
+      <p>The page automatically requests MIDI access when it loads. Use Chrome or Edge on HTTPS (or localhost) and allow MIDI access when prompted. MIDI output sends line selection and X/Y position data.</p>
+      <h3>IF MIDI WAS BLOCKED</h3>
+      <ol>
+        <li>Click the site settings icon beside the address bar in Chrome or Edge.</li>
+        <li>Open Site settings and change MIDI devices permission to Allow (or reset the blocked permission).</li>
+        <li>Reload this page to request MIDI access again.</li>
+        <li>On macOS, open Audio MIDI Setup, choose Window &gt; Show MIDI Studio, open IAC Driver and enable Device is online. Make sure a MIDI output is available.</li>
+      </ol>
+      <p>If no MIDI output is found, connect or enable a MIDI device and reload.</p>
+      <button id="closeInfoButton" type="button">Close</button>
+    </dialog>
     <div class="project-name-wrap">
       <input id="projectName" type="text" maxlength="80" placeholder="PROJECT NAME" autocomplete="off" spellcheck="false">
     </div>

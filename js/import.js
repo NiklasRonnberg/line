@@ -19,7 +19,6 @@ window.SVGImport = (() => {
       throw new Error("The SVG is not valid.");
     }
 
-    // Build a geometry-only SVG. Do not insert untrusted SVG markup into the page.
     const root = document.createElementNS(SVG_NS, "svg");
     root.setAttribute("width", "1000");
     root.setAttribute("height", "1000");

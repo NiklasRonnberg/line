@@ -125,9 +125,12 @@ window.FollowTool = class {
 
     const segmentCount = points.length - 1;
     const isLoop = this.closed(points);
+    const isNetwork = Boolean(lines[this.lineIndex]?.isNetwork);
     let indices;
 
-    if (initial) {
+    if (isNetwork && !initial) {
+      indices = Array.from({ length: segmentCount }, (_, index) => index);
+    } else if (initial) {
       indices = [this.segmentIndex];
     } else if (isLoop) {
       indices = this.wrappedIndices(
@@ -183,6 +186,14 @@ window.FollowTool = class {
         y: this.marker.y +
           (best.point.y - this.marker.y) * this.smoothing
       };
+    }
+
+    if (isNetwork) {
+      this.marker = best.point;
+      this.normalized = LineGeometry.normalizedPosition(
+        this.marker, LineGeometry.getBounds(points)
+      );
+      return true;
     }
 
     let localIndices;

@@ -8,6 +8,9 @@
   const followButton = document.getElementById("followButton");
   const clearButton = document.getElementById("clearButton");
   const infoButton = document.getElementById("infoButton");
+  const selectButton = document.getElementById("selectButton");
+  const joinButton = document.getElementById("joinButton");
+  const drawSubtools = document.getElementById("drawSubtools");
   const infoDialog = document.getElementById("infoDialog");
   const closeInfoButton = document.getElementById("closeInfoButton");
 
@@ -31,6 +34,7 @@
 
   const drawing = new DrawingTool(render);
   const following = new FollowTool(14);
+  const selection = new LineSelection();
 
   function resize() {
     ratio = devicePixelRatio || 1;
@@ -132,8 +136,11 @@
 
     mode = newMode;
 
-    drawButton.classList.toggle("active", mode === "draw");
+    drawButton.classList.toggle("active", mode === "draw" || mode === "select");
+    drawSubtools.hidden = mode === "follow";
     followButton.classList.toggle("active", mode === "follow");
+    selectButton.classList.toggle("active", mode === "select");
+    if (mode !== "select") selection.start = selection.end = null;
 
     canvas.style.cursor = mode === "draw"
       ? "crosshair"
@@ -160,12 +167,19 @@
 
     drawing.draw(ctx);
     following.draw(ctx);
+    selection.draw(ctx, drawing.lines);
   }
 
   canvas.addEventListener("pointerdown", async (event) => {
     const position = point(event);
 
     canvas.setPointerCapture(event.pointerId);
+
+    if (mode === "select") {
+      selection.begin(position, event.pointerId);
+      render();
+      return;
+    }
 
     // Draw mode
     if (mode === "draw") {
@@ -196,6 +210,11 @@
   canvas.addEventListener("pointermove", (event) => {
     const position = point(event);
 
+    if (mode === "select") {
+      selection.move(position, event.pointerId);
+      render();
+      return;
+    }
     if (mode === "draw") {
       drawing.move(position);
       return;
@@ -210,6 +229,19 @@
   });
 
   canvas.addEventListener("pointerup", (event) => {
+    if (mode === "select") {
+      if (selection.finish(point(event), event.pointerId, drawing.lines)) {
+        if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+        if (selection.selected.size === 0) {
+          setMode("draw");
+          status.textContent = "SELECTION CLEARED.";
+        } else {
+          status.textContent = `${selection.selected.size} LINE(S) SELECTED.`;
+          render();
+        }
+      }
+      return;
+    }
     if (mode === "draw") {
       drawing.stop();
 
@@ -226,6 +258,12 @@
   });
 
   canvas.addEventListener("pointercancel", (event) => {
+    if (mode === "select") {
+      selection.start = selection.end = null;
+      selection.pointerId = null;
+      render();
+      return;
+    }
     if (mode === "draw") {
       drawing.stop();
       return;
@@ -236,6 +274,22 @@
     }
   });
 
+  selectButton.addEventListener("click", () => setMode("select"));
+  joinButton.addEventListener("click", () => {
+    if (isFollowing) stopFollowing();
+    const result = selection.join(drawing.lines);
+    if (result.joined) {
+      drawing.lines = result.lines;
+      following.clear();
+    }
+    selection.reset();
+    setMode("draw");
+    selectButton.classList.remove("active");
+    selectButton.blur();
+    status.textContent = result.joined
+      ? `JOINED ${result.joined + 1} STROKES INTO CONNECTED PATHS.`
+      : "SELECT TWO OR MORE LINES WITH NEARBY ENDS TO JOIN.";
+  });
   infoButton.addEventListener("click", () => infoDialog.showModal());
   closeInfoButton.addEventListener("click", () => infoDialog.close());
   drawButton.addEventListener("click", () => {
@@ -258,6 +312,7 @@
         innerWidth,
         innerHeight
       );
+      selection.reset();
       drawing.lines = project.lines;
       projectName.value = project.name;
       drawing.activeLine = null;
@@ -363,7 +418,19 @@
       stopFollowing();
     }
 
-    drawing.clear();
+    if (selection.selected.size > 0) {
+      const result = selection.deleteSelected(drawing.lines);
+      drawing.lines = result.remaining;
+      drawing.activeLine = null;
+      drawing.isDrawing = false;
+      status.textContent = `REMOVED ${result.removed} SELECTED LINE(S).`;
+    } else {
+      drawing.clear();
+      selection.reset();
+    }
+    if (mode === "select") setMode("draw");
+    selectButton.classList.remove("active");
+    selectButton.blur();
     following.clear();
 
     hideCoordinates();
@@ -371,6 +438,7 @@
   });
 
   addEventListener("resize", resize);
+  drawSubtools.hidden = false;
   resize();
   ensureMIDI();
 })();

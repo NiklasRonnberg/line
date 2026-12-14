@@ -24,7 +24,6 @@ window.LineGeometry = (() => {
     const height = bounds.maxY - bounds.minY;
 
     const x = width === 0 ? 0 : ((point.x - bounds.minX) / width) * 100;
-    // Canvas y grows downward, so the lowest point is 0 and highest is 100.
     const y = height === 0 ? 0 : ((bounds.maxY - point.y) / height) * 100;
 
     return {

@@ -7,6 +7,7 @@
   const drawButton = document.getElementById("drawButton");
   const followButton = document.getElementById("followButton");
   const clearButton = document.getElementById("clearButton");
+  const midiButton = document.getElementById("midiButton");
 
   const coordinates = document.getElementById("coordinates");
   const status = document.getElementById("status");
@@ -15,6 +16,7 @@
   const loadInput = document.getElementById("loadInput");
   const projectName = document.getElementById("projectName");
   const importButton = document.getElementById("importButton");
+  const exportButton = document.getElementById("exportButton");
   const importInput = document.getElementById("importInput");
   const importToolbar = document.querySelector(".import-toolbar");
 
@@ -62,6 +64,7 @@
       const name = await XYTransport.connect();
 
       midiReady = true;
+      midiButton.classList.add("active");
       status.textContent = `MIDI CONNECTED: ${name}`;
 
       return true;
@@ -232,6 +235,7 @@
     }
   });
 
+  midiButton.addEventListener("click", ensureMIDI);
   drawButton.addEventListener("click", () => {
     setMode("draw");
   });
@@ -287,6 +291,15 @@
   }
 
   importButton.addEventListener("click", () => importInput.click());
+  exportButton.addEventListener("click", () => {
+    try {
+      const count = SVGExport.save(drawing.lines, innerWidth, innerHeight, projectName.value);
+      status.textContent = `Exported ${count} line(s) as SVG.`;
+    } catch (error) {
+      status.textContent = error.message;
+      console.error(error);
+    }
+  });
   importInput.addEventListener("change", async () => {
     await importSVG(importInput.files[0]);
     importInput.value = "";
@@ -357,4 +370,5 @@
 
   addEventListener("resize", resize);
   resize();
+ensureMIDI();
 })();

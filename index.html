@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <head>
+  <head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Draw and Follow</title>
@@ -16,12 +16,14 @@
       <button id="clearButton">Clear</button>
     </div>
 
+    <div class="midi-toolbar"><button id="midiButton" type="button">MIDI</button></div>
     <div class="project-name-wrap">
       <input id="projectName" type="text" maxlength="80" placeholder="PROJECT NAME" autocomplete="off" spellcheck="false">
     </div>
 
     <div class="import-toolbar">
       <button id="importButton">Import SVG</button>
+      <button id="exportButton" type="button">Export SVG</button>
       <input id="importInput" type="file" accept=".svg,image/svg+xml" hidden>
     </div>
 
@@ -47,6 +49,7 @@
     <script src="js/sendline.js"></script>
     <script src="js/saveload.js"></script>
     <script src="js/import.js"></script>
+    <script src="js/export.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
     <script src="js/share.js"></script>
     <script src="js/app.js"></script>

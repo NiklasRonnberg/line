@@ -283,7 +283,7 @@ button:focus-visible {
 .import-toolbar.dragging button { color: #fff; }
 @media (max-width: 650px) {
   .import-toolbar { bottom: 65px; }
-  #importButton { min-width: 105px; font-size: 11px; padding: 11px; }
+  #importButton, #exportButton { min-width: 105px; font-size: 11px; padding: 11px; }
 }
 
 
@@ -314,3 +314,23 @@ button:focus-visible {
     top: 58px;
   }
 }
+
+/* Separate MIDI permission button, below Follow, aligned with Go live. */
+.midi-toolbar {
+  position: fixed;
+  z-index: 10;
+  top: 82px;
+  left: 18px;
+  border: var(--rule);
+  background: var(--cyan);
+  box-shadow: 7px 7px 0 var(--ink);
+  transform: rotate(-1.2deg);
+}
+#midiButton { border: 0; }
+#midiButton.active { background: var(--ink); color: var(--cyan); }
+@media (max-width: 650px) {
+  .midi-toolbar { top: 58px; left: 10px; }
+}
+
+.import-toolbar { display: flex; }
+#importButton { border-right: var(--rule); }

@@ -65,6 +65,7 @@ body {
     white-space: nowrap;
 }
 
+.screen.empty img,
 .screen.empty .screen-name {
     display: none;
 }

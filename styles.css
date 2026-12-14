@@ -8,6 +8,7 @@
   --blue: #3157ff;
   --pink: #ff8fcf;
   --green: #56e36f;
+  --darkgreen: #2a5e34;
   --cyan: #57e7f2;
   --rule: 2px solid var(--ink);
 }
@@ -326,7 +327,9 @@ button:focus-visible {
   box-shadow: 7px 7px 0 var(--ink);
   transform: rotate(-1.2deg);
 }
-#infoButton { border: 0; }
+#infoButton, #selectButton { border-right: var(--rule); }
+#joinButton { border-right: 0; }
+.midi-toolbar { display: flex; }
 @media (max-width: 650px) {
   .midi-toolbar { top: 58px; left: 10px; }
 }
@@ -363,4 +366,79 @@ button:focus-visible {
 #closeInfoButton {
   border: var(--rule);
   background: var(--acid);
+}
+
+#selectButton.active {
+  background: var(--ink);
+  color: var(--cyan);
+}
+
+/* Draw tools stay directly under Draw, and disappear in Follow mode. */
+.draw-tools {
+  position: relative;
+  display: flex;
+}
+
+#drawButton {
+  border-right: var(--rule);
+}
+
+.draw-subtools {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border: var(--rule);
+  border-top: 0;
+  background: var(--acid);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.draw-subtools[hidden] {
+  display: none;
+}
+
+.draw-subtools button {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-bottom: var(--rule);
+}
+
+.draw-subtools button:last-child {
+  border-bottom: 0;
+}
+
+/* Explicit selected and unselected appearances. */
+#selectButton:not(.active) {
+  background: var(--acid);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+#selectButton.active {
+  background: var(--ink);
+  color: var(--cyan);
+  box-shadow: inset 0 0 0 3px var(--cyan);
+}
+
+/* Compact DRAW subtools with a consistent active state. */
+.draw-subtools {
+    width: 72px;
+}
+
+.draw-subtools button {
+    width: 72px;
+    min-width: 0;
+    padding: 11px 6px;
+    font-size: 13px;
+}
+
+#selectButton.active,
+#joinButton.active {
+    background: var(--darkgreen);
+    color: #ffffff;
+    box-shadow: none;
 }

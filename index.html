@@ -12,11 +12,19 @@
 
     <div class="toolbar">
       <button id="followButton">Follow</button>
-      <button id="drawButton" class="active">Draw</button>
+      <div class="draw-tools">
+        <button id="drawButton" class="active">Draw</button>
+        <div id="drawSubtools" class="draw-subtools">
+          <button id="selectButton" type="button">Select</button>
+          <button id="joinButton" type="button">Join</button>
+        </div>
+      </div>
       <button id="clearButton">Clear</button>
     </div>
 
-    <div class="midi-toolbar"><button id="infoButton" type="button" aria-haspopup="dialog">Info</button></div>
+    <div class="midi-toolbar">
+      <button id="infoButton" type="button" aria-haspopup="dialog">Info</button>
+    </div>
     <dialog id="infoDialog" aria-labelledby="infoTitle">
       <h2 id="infoTitle">DRAW AND FOLLOW / INFO</h2>
       <p>Draw lines with DRAW. Choose FOLLOW, then click and drag near a line to trace it. CLEAR removes the drawing. IMPORT SVG and EXPORT SVG work with line drawings; SAVE and LOAD store projects as ZIP files. GO LIVE shares the canvas with the master page.</p>
@@ -67,6 +75,7 @@
     <script src="js/export.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
     <script src="js/share.js"></script>
+    <script src="js/selection.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

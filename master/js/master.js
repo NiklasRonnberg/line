@@ -24,6 +24,11 @@
     const name = document.createElement("div");
     element.className = "screen empty";
     image.alt = "";
+    image.addEventListener("error", () => {
+      image.removeAttribute("src");
+      name.textContent = "";
+      element.classList.add("empty");
+    });
     number.className = "screen-number";
     number.textContent = String(index + 1);
     name.className = "screen-name";
@@ -65,6 +70,12 @@
     updateStatus();
     connection.on("data", message => {
       if (!message || message.type !== "frame" || typeof message.image !== "string") return;
+      if (!message.image.trim()) {
+        slot.image.removeAttribute("src");
+        slot.name.textContent = "";
+        slot.element.classList.add("empty");
+        return;
+      }
       slot.image.src = message.image;
       slot.name.textContent = message.name || "UNTITLED";
       slot.element.classList.remove("empty");

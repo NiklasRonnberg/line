@@ -7,7 +7,9 @@
   const drawButton = document.getElementById("drawButton");
   const followButton = document.getElementById("followButton");
   const clearButton = document.getElementById("clearButton");
-  const midiButton = document.getElementById("midiButton");
+  const infoButton = document.getElementById("infoButton");
+  const infoDialog = document.getElementById("infoDialog");
+  const closeInfoButton = document.getElementById("closeInfoButton");
 
   const coordinates = document.getElementById("coordinates");
   const status = document.getElementById("status");
@@ -64,7 +66,6 @@
       const name = await XYTransport.connect();
 
       midiReady = true;
-      midiButton.classList.add("active");
       status.textContent = `MIDI CONNECTED: ${name}`;
 
       return true;
@@ -235,7 +236,8 @@
     }
   });
 
-  midiButton.addEventListener("click", ensureMIDI);
+  infoButton.addEventListener("click", () => infoDialog.showModal());
+  closeInfoButton.addEventListener("click", () => infoDialog.close());
   drawButton.addEventListener("click", () => {
     setMode("draw");
   });
@@ -370,5 +372,5 @@
 
   addEventListener("resize", resize);
   resize();
-ensureMIDI();
+  ensureMIDI();
 })();

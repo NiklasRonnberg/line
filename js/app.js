@@ -275,7 +275,15 @@
   });
 
   selectButton.addEventListener("click", () => setMode("select"));
+  let joinFlashTimer;
   joinButton.addEventListener("click", () => {
+    clearTimeout(joinFlashTimer);
+
+    joinButton.classList.add("flash");
+
+    joinFlashTimer = setTimeout(() => {
+        joinButton.classList.remove("flash");
+    }, 500);
     if (isFollowing) stopFollowing();
     const result = selection.join(drawing.lines);
     if (result.joined) {

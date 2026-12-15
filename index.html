@@ -27,17 +27,28 @@
     </div>
     <dialog id="infoDialog" aria-labelledby="infoTitle">
       <h2 id="infoTitle">DRAW AND FOLLOW / INFO</h2>
-      <p>Draw lines with DRAW. Choose FOLLOW, then click and drag near a line to trace it. CLEAR removes the drawing. IMPORT SVG and EXPORT SVG work with line drawings; SAVE and LOAD store projects as ZIP files. GO LIVE shares the canvas with the master page.</p>
-      <h3>MIDI SETUP</h3>
-      <p>The page automatically requests MIDI access when it loads. Use Chrome or Edge on HTTPS (or localhost) and allow MIDI access when prompted. MIDI output sends line selection and X/Y position data.</p>
+      <h3>DRAW AND EDIT</h3>
+      <p><strong>DRAW:</strong> Click and drag to draw lines. Drawing back near the starting point closes a loop. A new stroke near both ends of an existing open line can also close it.</p>
+      <p><strong>SELECT:</strong> Click SELECT below DRAW and drag a rectangle across one or more lines. Selected lines are highlighted in blue. Click outside the lines to deselect.</p>
+      <p><strong>JOIN:</strong> Select two or more lines and click JOIN to combine connected, crossing, overlapping or touching strokes into a followable network. Disconnected selections cannot be joined.</p>
+      <p><strong>CLEAR:</strong> Deletes selected lines only, or clears the entire canvas if nothing is selected.</p>
+      <h3>FOLLOW AND MIDI</h3>
+      <p><strong>FOLLOW:</strong> Click FOLLOW, then press and drag near a line to trace it. Release to stop. Joined networks can be followed through crossings. X and Y range from 0 to 100 relative to the selected line's bounds; Y increases upward.</p>
+      <p>The page automatically requests MIDI access on load, and retries when FOLLOW is selected or used. Use Chrome or Edge over HTTPS or localhost. An available MIDI output is required to follow lines. The app prefers an output containing "IAC" in its name, otherwise the first available output.</p>
+      <p>MIDI channel 1: Program Change selects the line; X uses 14-bit CC 20/52 and Y uses CC 21/53 (MSB/LSB). Pressing sends note 60 on (velocity 127); releasing sends note-off. Line numbers appear beside their starting points.</p>
+      <h3>FILES</h3>
+      <p><strong>IMPORT SVG:</strong> Choose or drag and drop an SVG. Paths, polylines, polygons, lines, rectangles, circles and ellipses are supported. Imported shapes are scaled to fit and added to the drawing. SVG files must be at most 5 MB; importing is limited to 127 total lines.</p>
+      <p><strong>EXPORT SVG:</strong> Downloads the drawing as SVG paths. <strong>SAVE:</strong> Downloads the project as a ZIP file. <strong>LOAD:</strong> Opens a previously saved project ZIP, replacing the current drawing. Saved lines scale to the current window size.</p>
+      <h3>LIVE SHARING</h3>
+      <p><strong>GO LIVE:</strong> Shares a preview of the canvas and project name with the master page. Click STOP LIVE to disconnect. Lost connections are retried automatically. The master supports up to six live screens.</p>
       <h3>IF MIDI WAS BLOCKED</h3>
       <ol>
-        <li>Click the site settings icon beside the address bar in Chrome or Edge.</li>
-        <li>Open Site settings and change MIDI devices permission to Allow (or reset the blocked permission).</li>
-        <li>Reload this page to request MIDI access again.</li>
-        <li>On macOS, open Audio MIDI Setup, choose Window &gt; Show MIDI Studio, open IAC Driver and enable Device is online. Make sure a MIDI output is available.</li>
+        <li>Open site permissions from the icon beside the address bar in Chrome or Edge.</li>
+        <li>Allow MIDI devices or reset the blocked permission.</li>
+        <li>Reload the page to request MIDI access again.</li>
+        <li>On macOS, open Audio MIDI Setup, show MIDI Studio, open IAC Driver and enable Device is online if using IAC.</li>
       </ol>
-      <p>If no MIDI output is found, connect or enable a MIDI device and reload.</p>
+      <p>If no MIDI output is found, enable or connect a MIDI output and reload.</p>
       <button id="closeInfoButton" type="button">Close</button>
     </dialog>
     <div class="project-name-wrap">

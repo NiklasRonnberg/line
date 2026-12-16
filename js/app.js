@@ -62,10 +62,6 @@
   }
 
   async function ensureMIDI() {
-    if (midiReady) {
-      return true;
-    }
-
     try {
       const name = await XYTransport.connect();
 
@@ -74,6 +70,7 @@
 
       return true;
     } catch (error) {
+      midiReady = false;
       status.textContent = error.message;
       console.error(error);
 
@@ -448,5 +445,9 @@
   addEventListener("resize", resize);
   drawSubtools.hidden = false;
   resize();
+  XYTransport.setChangeHandler(name => {
+    midiReady = Boolean(name);
+    status.textContent = name ? `MIDI CONNECTED: ${name}` : "MIDI DISCONNECTED. CONNECT AN OUTPUT AND TRY FOLLOW.";
+  });
   ensureMIDI();
 })();

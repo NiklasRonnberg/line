@@ -361,7 +361,6 @@ button:focus-visible {
     position: relative;
     left: 5px;
     top: 5px;
-    transform: rotate(-2deg);
     transform-origin: center center;
     border: var(--rule);
     box-shadow: 7px 7px 0 var(--ink);
@@ -373,7 +372,6 @@ button:focus-visible {
     position: relative;
     left: 15px;
     top: 5px;
-    transform: rotate(2deg);
     transform-origin: center center;
     border: var(--rule);
     box-shadow: 7px 7px 0 var(--ink);

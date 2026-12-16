@@ -34,7 +34,7 @@
       <p><strong>CLEAR:</strong> Deletes selected lines only, or clears the entire canvas if nothing is selected.</p>
       <h3>FOLLOW AND MIDI</h3>
       <p><strong>FOLLOW:</strong> Click FOLLOW, then press and drag near a line to trace it. Release to stop. Joined networks can be followed through crossings. X and Y range from 0 to 100 relative to the selected line's bounds; Y increases upward.</p>
-      <p>The page automatically requests MIDI access on load, and retries when FOLLOW is selected or used. Use Chrome or Edge over HTTPS or localhost. An available MIDI output is required to follow lines. The app prefers an output containing "IAC" in its name, otherwise the first available output.</p>
+      <p>The page automatically requests MIDI access on load, and retries when FOLLOW is selected or used. Use Chrome or Edge over HTTPS or localhost. An available MIDI output is required to follow lines. The app detects available MIDI outputs on Windows and macOS, preferring IAC on macOS when present. MIDI connections are monitored for changes.</p>
       <p>MIDI channel 1: Program Change selects the line; X uses 14-bit CC 20/52 and Y uses CC 21/53 (MSB/LSB). Pressing sends note 60 on (velocity 127); releasing sends note-off. Line numbers appear beside their starting points.</p>
       <h3>FILES</h3>
       <p><strong>IMPORT SVG:</strong> Choose or drag and drop an SVG. Paths, polylines, polygons, lines, rectangles, circles and ellipses are supported. Imported shapes are scaled to fit and added to the drawing. SVG files must be at most 5 MB; importing is limited to 127 total lines.</p>
@@ -48,7 +48,7 @@
         <li>Reload the page to request MIDI access again.</li>
         <li>On macOS, open Audio MIDI Setup, show MIDI Studio, open IAC Driver and enable Device is online if using IAC.</li>
       </ol>
-      <p>If no MIDI output is found, enable or connect a MIDI output and reload.</p>
+      <p>If no MIDI output is found, enable or connect a MIDI output (for example, loopMIDI on Windows or IAC on macOS), then click Follow again.</p>
       <button id="closeInfoButton" type="button">Close</button>
     </dialog>
     <div class="project-name-wrap">

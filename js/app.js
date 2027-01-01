@@ -31,6 +31,12 @@
   let isFollowing = false;
   let followPointerId = null;
   let midiReady = false;
+  const midiIndicator = document.getElementById("midiIndicator");
+  function showMIDIState(name) {
+    midiReady = Boolean(name);
+    midiIndicator.textContent = name ? `MIDI CONNECTED: ${name}` : "MIDI NOT CONNECTED";
+    midiIndicator.classList.toggle("connected", midiReady);
+  }
 
   const drawing = new DrawingTool(render);
   const following = new FollowTool(14);
@@ -65,14 +71,12 @@
     try {
       const name = await XYTransport.connect();
 
-      midiReady = true;
-      status.textContent = `MIDI CONNECTED: ${name}`;
+      showMIDIState(name);
 
       return true;
     } catch (error) {
-      midiReady = false;
-      status.textContent = error.message;
-      console.error(error);
+      showMIDIState(null);
+      console.warn("MIDI unavailable; following remains enabled:", error);
 
       return false;
     }
@@ -167,7 +171,7 @@
     selection.draw(ctx, drawing.lines);
   }
 
-  canvas.addEventListener("pointerdown", async (event) => {
+  canvas.addEventListener("pointerdown", (event) => {
     const position = point(event);
 
     canvas.setPointerCapture(event.pointerId);
@@ -193,9 +197,7 @@
       return;
     }
 
-    if (!(await ensureMIDI())) {
-      return;
-    }
+    if (!midiReady) void ensureMIDI();
 
     isFollowing = true;
     followPointerId = event.pointerId;
@@ -301,9 +303,9 @@
     setMode("draw");
   });
 
-  followButton.addEventListener("click", async () => {
-    await ensureMIDI();
+  followButton.addEventListener("click", () => {
     setMode("follow");
+    if (!midiReady) void ensureMIDI();
   });
 
   async function loadProject(file) {
@@ -446,8 +448,7 @@
   drawSubtools.hidden = false;
   resize();
   XYTransport.setChangeHandler(name => {
-    midiReady = Boolean(name);
-    status.textContent = name ? `MIDI CONNECTED: ${name}` : "MIDI DISCONNECTED. CONNECT AN OUTPUT AND TRY FOLLOW.";
+    showMIDIState(name);
   });
   ensureMIDI();
 })();
